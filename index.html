@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -26,8 +26,9 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Roboto+Mono:wght@400;500;600;700&display=swap');
 :root{--navy:#0B1E3D;--navy2:#142952;--blue:#1B5FBF;--accent:#F59E0B;--green:#10B981;--red:#EF4444;--orange:#F97316;--bg:#F0F4FA;--card:#fff;--border:#DDE5F0;--text:#0B1E3D;--muted:#7A90B0;}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;}
-.topbar{background:linear-gradient(135deg,var(--navy),var(--navy2));padding:14px 16px 11px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(11,30,61,.3);}
+html{background:var(--bg);overscroll-behavior-y:none;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;overscroll-behavior-y:none;padding-bottom:env(safe-area-inset-bottom,0px);}
+.topbar{background:linear-gradient(135deg,var(--navy),var(--navy2));padding:calc(14px + env(safe-area-inset-top,0px)) 16px 11px;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(11,30,61,.3);}
 .brand-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
 .brand{display:flex;align-items:center;gap:9px;}
 .brand-icon{width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--navy);flex-shrink:0;transition:all .3s;}
@@ -106,7 +107,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
 .sh-title{font-size:15px;font-weight:700;}.sh-count{font-size:12px;color:var(--muted);}
 .dg-header{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:7px 3px 5px;margin-top:3px;}
-.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 22px;border-radius:28px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;box-shadow:0 8px 24px rgba(11,30,61,.35);}
+.toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:11px 22px;border-radius:28px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;box-shadow:0 8px 24px rgba(11,30,61,.35);}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 .toast.ok{background:var(--green);}.toast.err{background:var(--red);}
 .divider{height:1px;background:var(--border);margin:14px 0;}
@@ -129,7 +130,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 
 
 /* PULL TO REFRESH */
-.ptr-indicator{position:fixed;top:0;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 20px;border-radius:0 0 12px 12px;font-size:12px;font-weight:700;z-index:999;display:none;box-shadow:0 4px 12px rgba(0,0,0,.2);}
+.ptr-indicator{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 20px;border-radius:0 0 12px 12px;font-size:12px;font-weight:700;z-index:999;display:none;box-shadow:0 4px 12px rgba(0,0,0,.2);}
 
 /* DASHBOARD */
 .dash-hero{background:linear-gradient(135deg,var(--navy),#0D3060);border-radius:16px;padding:20px 18px;margin-bottom:13px;color:#fff;}
@@ -254,11 +255,11 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
     </div>
     <div class="dash-card green">
       <div class="dash-card-val" id="dash-total-recv">₹0</div>
-      <div class="dash-card-lbl">Total Received</div>
+      <div class="dash-card-lbl" id="dash-recv-lbl">Received (month)</div>
     </div>
     <div class="dash-card orange">
       <div class="dash-card-val" id="dash-total-batches">₹0</div>
-      <div class="dash-card-lbl">Total Batches</div>
+      <div class="dash-card-lbl" id="dash-batches-lbl">Batches (month)</div>
     </div>
   </div>
   <!-- FY Info -->
@@ -592,7 +593,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 </div>
 
 <!-- ═══ LOG ═══ -->
-<div id="page-log" style="display:none;position:fixed;top:130px;left:0;right:0;bottom:0;overflow-y:auto;background:#F8FAFC;padding:16px 15px 100px;">
+<div id="page-log" style="display:none;position:fixed;top:calc(130px + env(safe-area-inset-top,0px));left:0;right:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;background:#F8FAFC;padding:16px 15px 100px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;">
     <div style="font-size:15px;font-weight:800;color:#0B1E3D;">📋 Activity Log</div>
     <button onclick="clearEPOSLog()" style="background:transparent;border:1.5px solid #FECACA;color:#DC2626;font-size:11px;font-weight:700;padding:6px 12px;border-radius:8px;cursor:pointer;">🗑 Clear</button>
@@ -643,7 +644,9 @@ async function apiPost(payload){
 }
 
 // ── LOAD ALL DATA FROM GOOGLE SHEETS ────────────────────────────────────────
-async function loadFromSheet(){
+async function loadFromSheet(opts){
+  opts=opts||{};
+  let _sheetGroups=null;
   setSyncStatus('syncing');
   try{
     const fy=getCurrentFY();
@@ -661,10 +664,13 @@ async function loadFromSheet(){
       if(!id){ id='co_pinelab'; localStorage.setItem('epos_default_co',id); }
 
       db.companies = [{id, name:'PineLab', code:'PL', color:'#1B5FBF', createdAt:''}];
+      const _sp=splitTGRows(remote.tids);
+      _sheetGroups=_sp.groups; _tgRowKey=_sp.rowKey;
       db.data = { [id]: {
-        tids: remote.tids || [],
+        tids: _sp.tids,
         transactions: (remote.transactions||[]).map(t=>({...t, date:normalizeDate(t.date), amount:Number(t.amount)})),
-        received:     (remote.received||[]).map(r=>({...r, date:normalizeDate(r.date), amount:Number(r.amount), note:r.note||''}))
+        received:     (remote.received||[]).map(r=>decodeRecv({...r, date:normalizeDate(r.date), amount:Number(r.amount), note:r.note||''})),
+        tidGroups: _sp.groups||[]
       }};
       db.activeCompanyId = id;
     } else {
@@ -673,7 +679,9 @@ async function loadFromSheet(){
       db.companies.forEach(c=>{
         if(!db.data[c.id]) db.data[c.id]={tids:[],transactions:[],received:[],tidGroups:[]};
         db.data[c.id].transactions = (db.data[c.id].transactions||[]).map(t=>({...t,date:normalizeDate(t.date),amount:Number(t.amount)}));
-        db.data[c.id].received     = (db.data[c.id].received||[]).map(r=>({...r,date:normalizeDate(r.date),amount:Number(r.amount)}));
+        db.data[c.id].received     = (db.data[c.id].received||[]).map(r=>decodeRecv({...r,date:normalizeDate(r.date),amount:Number(r.amount)}));
+        const _sp2=splitTGRows(db.data[c.id].tids); db.data[c.id].tids=_sp2.tids;
+        if(_sp2.groups){db.data[c.id].tidGroups=_sp2.groups; _sheetGroups=_sheetGroups||_sp2.groups; _tgRowKey=_sp2.rowKey;}
       });
       const saved = localStorage.getItem(LOCAL_KEY);
       if(saved && db.companies.find(c=>c.id===saved)) db.activeCompanyId=saved;
@@ -684,12 +692,12 @@ async function loadFromSheet(){
     db.overrides = remote.overrides || {};
     db.openingBalance = remote.openingBalance || 0;
 
-    // Restore tidGroups from localStorage (not stored in Sheets)
-    restoreTIDGroups();
+    // Groups: the copy synced in Sheets wins; otherwise fall back to this device's copy and upload it
+    finalizeTIDGroups(_sheetGroups);
 
     setSyncStatus('ok');
     updateTopbar(); updateFYBanner(); renderTIDs(); autoFillBatch(); refreshDSM();
-    switchTab('dash'); // start on dashboard
+    switchTab(opts.keepTab?curTab:'dash'); // start on dashboard (or stay put after an FY switch)
   } catch(e){
     setSyncStatus('err');
     toast('Could not connect to Google Sheets — working offline','err');
@@ -728,6 +736,7 @@ function save(){
   localStorage.setItem('epos_v5', JSON.stringify(toCache));
   // Save tidGroups separately so they survive a fresh load from Sheets
   saveTIDGroups();
+  syncTIDGroups();
 }
 
 function saveTIDGroups(){
@@ -760,6 +769,57 @@ function restoreTIDGroups(){
 
 // Active company data shorthand
 function co(){const d=db.data[db.activeCompanyId]||{tids:[],transactions:[],received:[],tidGroups:[]};if(!d.tidGroups)d.tidGroups=[];return d;}
+// ── TID GROUP HELPERS ─────────────────────────────────────────────────────
+// Compare TIDs by their digits only, so 'TID-531833', 'TID- 531833', '00PR531833' all match.
+function tidKey(s){return String(s==null?'':s).replace(/\D/g,'').replace(/^0+/,'');}
+// The Google Sheet only stores fixed columns, so a received entry's group is kept as a tag
+// at the end of its Note ("pnb [#g:grp_x]") and the group list is kept as one hidden row in the TIDs sheet.
+const TG_PREFIX='__TIDGROUPS__:';
+let _tgRowKey='', _tgLoaded=false, _tgSyncing=false, _tgPending=false;
+function tgEncode(groups){try{return TG_PREFIX+btoa(unescape(encodeURIComponent(JSON.stringify(groups))));}catch(e){return '';}}
+function tgDecode(s){try{return JSON.parse(decodeURIComponent(escape(atob(String(s).slice(TG_PREFIX.length)))));}catch(e){return null;}}
+function splitTGRows(tids){
+  const clean=[];let groups=null,rowKey='';
+  (tids||[]).forEach(t=>{
+    const s=String(t);
+    if(s.startsWith(TG_PREFIX)){const g=tgDecode(s);if(Array.isArray(g)){groups=g;rowKey=s;}}
+    else clean.push(t);
+  });
+  return{tids:clean,groups,rowKey};
+}
+const GTAG=/\s*\[#g:([A-Za-z0-9_\-]+)\]\s*$/;
+function encodeRecvNote(group,note){const n=(note||'').trim();return group?(n?n+' ':'')+'[#g:'+group+']':n;}
+function decodeRecv(r){
+  const out={...r};const m=GTAG.exec(String(r.note||''));
+  if(m){if(!out.group)out.group=m[1];out.note=String(r.note).replace(GTAG,'').trim();}
+  else out.note=r.note||'';
+  return out;
+}
+function groupName(gid){const g=(co().tidGroups||[]).find(x=>x.id===gid);return g?g.name:'';}
+async function syncTIDGroups(){
+  if(!_tgLoaded)return;
+  if(_tgSyncing){_tgPending=true;return;}
+  _tgSyncing=true;
+  try{
+    do{
+      _tgPending=false;
+      const groups=co().tidGroups||[];
+      if(!groups.length&&!_tgRowKey)break;
+      const row=tgEncode(groups);
+      if(!row||row===_tgRowKey)continue;
+      if(_tgRowKey)await apiPost({action:'deleteTID',companyId:db.activeCompanyId,tid:_tgRowKey});
+      const r=await apiPost({action:'saveTID',companyId:db.activeCompanyId,tid:row});
+      if(r&&r.success){_tgRowKey=row;setSyncStatus('ok');}else setSyncStatus('err');
+    }while(_tgPending);
+  }catch(e){setSyncStatus('err');}
+  _tgSyncing=false;
+}
+function finalizeTIDGroups(sheetGroups){
+  if(sheetGroups){ co().tidGroups=sheetGroups; saveTIDGroups(); }
+  else { restoreTIDGroups(); }
+  _tgLoaded=true;
+  if(!sheetGroups&&(co().tidGroups||[]).length) syncTIDGroups();   // first run: upload this device's groups
+}
 function coInfo(){return db.companies.find(c=>c.id===db.activeCompanyId)||{};}
 
 // ── UTILS ──────────────────────────────────────────────────────────────────
@@ -1284,7 +1344,7 @@ async function saveRecv(){
   document.getElementById('recv-note').value='';
   toast(`Saved — ${fmtAmt(amount)}`);
   refreshRecv(); save();
-  apiPost({action:'saveReceived',data:{...entry,companyId:db.activeCompanyId},fy:getCurrentFY()}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err'));
+  apiPost({action:'saveReceived',data:{...entry,note:encodeRecvNote(entry.group,entry.note),companyId:db.activeCompanyId},fy:getCurrentFY()}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err'));
 }
 async function delRecv(id){
   if(!confirm('Delete this received entry?'))return;
@@ -1318,7 +1378,7 @@ async function saveEditRecv(id){
   const i=co().received.findIndex(r=>r.id===id);
   if(i>=0)co().received[i]={...co().received[i],group,date,amount,note};
   closeModal();refreshRecv();save();toast('Updated ✓');
-  apiPost({action:'updateReceived',data:{...co().received[i>=0?i:0],companyId:db.activeCompanyId},fy:getCurrentFY()}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err'));
+  apiPost({action:'updateReceived',data:{...co().received[i>=0?i:0],note:encodeRecvNote(co().received[i>=0?i:0].group,co().received[i>=0?i:0].note),companyId:db.activeCompanyId},fy:getCurrentFY()}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err'));
 }
 
 function refreshRecv(){
@@ -1333,7 +1393,7 @@ function refreshRecv(){
   const rl=document.getElementById('recv-list');
   rl.innerHTML=!sorted.length
     ?'<div class="empty"><div class="ico">💳</div><p>No received entries yet</p></div>'
-    :sorted.map(r=>{const grp=(co().tidGroups||[]).find(g=>g.id===r.group);const grpLabel=grp?grp.name:(r.tid||'');return`<div class="recv-entry">
+    :sorted.map(r=>{const grp=(co().tidGroups||[]).find(g=>g.id===r.group);const grpLabel=grp?grp.name:(r.tid||'⚠ No group — tap Edit');return`<div class="recv-entry">
         <div class="recv-header"><div class="recv-label">${fmtAmt(r.amount)}</div><span class="badge bb">Received</span></div>
         <div class="recv-sub">${grpLabel?`<span style="font-family:'Roboto Mono',monospace;font-weight:700;color:var(--blue);margin-right:6px;">🗂️ ${grpLabel}</span>`:''}📅 ${fmtDate(r.date)}${r.note?' · '+r.note:''}${r.savedAt?' · 🕐 '+fmtTimestamp(r.savedAt):''}</div>
         <div class="recv-actions">
@@ -1432,7 +1492,7 @@ function getFilteredTxns(){
     if(f)txns=txns.filter(t=>t.date>=f);if(to)txns=txns.filter(t=>t.date<=to);
   }
   const tid=document.getElementById('rep-tid').value;
-  if(tid!=='ALL')txns=txns.filter(t=>t.tid===tid);
+  if(tid!=='ALL')txns=txns.filter(t=>tidKey(t.tid)===tidKey(tid));
   return txns;
 }
 
@@ -1481,17 +1541,18 @@ function refreshReport(){
 
   // Received table
   const rw=document.getElementById('rep-recv-tbl');
-  const rs=[...coFYReceived()].sort((a,b)=>a.date.localeCompare(b.date));
+  const RC=reportCredits(m);
+  const rs=RC.rs;
   if(!rs.length){rw.innerHTML='<div class="empty"><div class="ico">💳</div><p>No received entries</p></div>';}
   else{
     let run=0;
     let h=`<table class="tbl"><thead><tr><th>Credit Date</th><th>Received</th><th>Note</th><th>Running Total</th><th>Balance</th></tr></thead><tbody>`;
     rs.forEach(r=>{
-      run+=r.amount;const bal=run-m.totalBatches;
+      run+=r.amount;const bal=run-RC.batchTotal;
       const bc2=bal<0?'color:#B91C1C;':bal>0?'color:#15803D;':'';
       h+=`<tr><td style="white-space:nowrap;">${fmtDate(r.date)}</td><td style="font-family:'Roboto Mono',monospace;font-weight:700;">${fmtAmt(r.amount)}</td><td style="font-size:11px;color:var(--muted);">${r.note||'—'}</td><td style="font-family:'Roboto Mono',monospace;">${fmtAmt(run)}</td><td style="font-family:'Roboto Mono',monospace;font-weight:700;${bc2}">${fmtAmt(bal)}</td></tr>`;
     });
-    const fb=rs.reduce((s,r)=>s+r.amount,0)-m.totalBatches;
+    const fb=rs.reduce((s,r)=>s+r.amount,0)-RC.batchTotal;
     const fc=fb<0?'color:#FCA5A5;':fb>0?'color:#6EE7B7;':'color:#fff;';
     h+=`</tbody><tfoot><tr><td>FINAL</td><td style="font-family:'Roboto Mono',monospace;">${fmtAmt(rs.reduce((s,r)=>s+r.amount,0))}</td><td></td><td></td><td style="font-family:'Roboto Mono',monospace;${fc}">${fmtAmt(fb)} ${fb<0?'(Short)':fb>0?'(Excess)':'(Exact ✓)'}</td></tr></tfoot></table>`;
     rw.innerHTML=h;
@@ -1824,12 +1885,13 @@ function exportPDF(){
     const sc=mb.status==='settled'?'#15803D':mb.status==='partial'?'#92400E':'#B91C1C';
     return`<tr><td>${fmtDate(t.date)}</td><td>${t.tid}</td><td style="font-weight:700;">#${t.batch}</td><td>₹${t.amount.toLocaleString('en-IN',{minimumFractionDigits:2})}</td><td style="color:${sc};font-weight:700;">${sl}</td></tr>`;
   }).join('');
-  const rs=[...coFYReceived()].sort((a,b)=>a.date.localeCompare(b.date));
+  const RC=reportCredits(m);
+  const rs=RC.rs;
   let run2=0;
-  const rRows=rs.map(r=>{run2+=r.amount;const bal=run2-m.totalBatches;const bc=bal<0?'#B91C1C':bal>0?'#15803D':'#374151';return`<tr><td>${fmtDate(r.date)}</td><td>₹${r.amount.toLocaleString('en-IN',{minimumFractionDigits:2})}</td><td>${r.note||'—'}</td><td>₹${run2.toLocaleString('en-IN',{minimumFractionDigits:2})}</td><td style="color:${bc};font-weight:700;">₹${bal.toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>`;}).join('');
+  const rRows=rs.map(r=>{run2+=r.amount;const bal=run2-RC.batchTotal;const bc=bal<0?'#B91C1C':bal>0?'#15803D':'#374151';return`<tr><td>${fmtDate(r.date)}</td><td>₹${r.amount.toLocaleString('en-IN',{minimumFractionDigits:2})}</td><td>${r.note||'—'}</td><td>₹${run2.toLocaleString('en-IN',{minimumFractionDigits:2})}</td><td style="color:${bc};font-weight:700;">₹${bal.toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>`;}).join('');
   const tt=txns.reduce((s,t)=>s+t.amount,0);
-  const tr2=co().received.reduce((s,r)=>s+r.amount,0);
-  const fb=tr2-m.totalBatches;
+  const tr2=RC.tid==='ALL'?co().received.reduce((s,r)=>s+r.amount,0):rs.reduce((s,r)=>s+r.amount,0);
+  const fb=tr2-RC.batchTotal;
   const pendingAmt=m.totalPending;
   const _repHtml=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${cname} EPOS Report</title>
   <style>body{font-family:Arial,sans-serif;font-size:12px;padding:24px;color:#0B1E3D;}h1{font-size:20px;margin-bottom:3px;}
@@ -2047,88 +2109,47 @@ function computeMatch(){
 
   const smap={};
   const settled={};
+  const allocs=[]; // {cid,bid,tid,amt,date} — which credit paid which batch
   byDate.forEach(b=>{ settled[b.id]=0; });
 
-  // Apply manual overrides first
+  // Manual overrides first
   byDate.filter(b=>ov[b.id]).forEach(b=>{
     const st=ov[b.id];
     smap[b.id]={status:st, receivedAmt:st==='settled'?b.amount:0, balance:st==='settled'?0:-b.amount};
     if(st==='settled') settled[b.id]=b.amount;
   });
 
-  // ── PER-GROUP SETTLEMENT ─────────────────────────────────────────────────
-  // Each received credit is tagged with a group id.
-  // A credit can only settle batches whose TID belongs to that group.
-  // Within the group, oldest eligible batch is settled first.
+  // ── PER-GROUP SETTLEMENT ──────────────────────────────────────────────────
+  // A credit tagged with a TID group only settles batches of that group's TIDs (oldest first).
   // Rules: batch.date < credit.date AND nextBusinessDay(batch.date) <= credit.date
-  // Legacy received entries (no group/tid field) fall back to global pool below.
+  // Credits with no group (old entries) or whose group was deleted/emptied use the global pool.
+  const groupKeys={};
+  (co().tidGroups||[]).forEach(g=>{
+    const s=new Set((g.tids||[]).map(tidKey).filter(Boolean));
+    if(s.size) groupKeys[g.id]=s;
+  });
 
-  // Build group → tids lookup from settings
-  const groups=co().tidGroups||[];
-  const groupTidsMap={}; // groupId → Set of tids
-  for(const g of groups){
-    groupTidsMap[g.id]=new Set(g.tids||[]);
-  }
-
-  const grpRecvMap={}; // groupId → sorted received entries
-  const legacyRecv=[];
-  for(const r of allRecv){
-    const gid=r.group||(r.tid?null:null); // r.group is the new field; r.tid is old per-tid (now legacy)
-    if(r.group){
-      if(!grpRecvMap[r.group])grpRecvMap[r.group]=[];
-      grpRecvMap[r.group].push(r);
-    } else {
-      legacyRecv.push(r);
+  const settleCredit=(credit,pool)=>{
+    let rem=credit.amount;
+    for(const b of pool){
+      if(rem<=0) break;
+      const need=b.amount-settled[b.id];
+      if(need<=0||ov[b.id]) continue;
+      if(!(b.date<credit.date)||!(nextBusinessDay(b.date)<=credit.date)) continue;
+      const pay=Math.min(rem,need);
+      settled[b.id]+=pay; rem-=pay;
+      allocs.push({cid:credit.id,bid:b.id,tid:b.tid,amt:pay,date:credit.date});
     }
-  }
+  };
 
-  // Sort each group's credits by date
-  for(const gid of Object.keys(grpRecvMap)){
-    grpRecvMap[gid].sort((a,b)=>a.date.localeCompare(b.date));
-  }
-
-  // Process per-group credits — settle only batches in that group's TIDs
-  for(const [gid,credits] of Object.entries(grpRecvMap)){
-    const tidsInGroup=groupTidsMap[gid]||new Set();
-    const grpBatches=byDate.filter(b=>tidsInGroup.has(b.tid));
-    for(const credit of credits){
-      let rem=credit.amount;
-      const eligible=grpBatches.filter(b=>
-        !ov[b.id] &&
-        b.date < credit.date &&
-        nextBusinessDay(b.date) <= credit.date
-      );
-      for(const b of eligible){
-        if(rem<=0) break;
-        const need=b.amount-settled[b.id];
-        if(need<=0) continue;
-        const pay=Math.min(rem, need);
-        settled[b.id]+=pay;
-        rem-=pay;
-      }
-    }
-  }
-
-  // Legacy credits (no group) — settle any remaining unsettled batches globally
-  if(legacyRecv.length>0){
-    const legacySorted=[...legacyRecv].sort((a,b)=>a.date.localeCompare(b.date));
-    for(const credit of legacySorted){
-      let rem=credit.amount;
-      const eligible=byDate.filter(b=>
-        !ov[b.id] &&
-        b.date < credit.date &&
-        nextBusinessDay(b.date) <= credit.date
-      );
-      for(const b of eligible){
-        if(rem<=0) break;
-        const need=b.amount-settled[b.id];
-        if(need<=0) continue;
-        const pay=Math.min(rem, need);
-        settled[b.id]+=pay;
-        rem-=pay;
-      }
-    }
-  }
+  // All credits in date order (so old ungrouped credits keep settling first, exactly as before); each uses its own pool.
+  const groupPool={};
+  [...allRecv].sort((a,b)=>a.date.localeCompare(b.date)).forEach(c=>{
+    if(c.group&&groupKeys[c.group]){
+      if(!groupPool[c.group]) groupPool[c.group]=byDate.filter(b=>groupKeys[c.group].has(tidKey(b.tid)));
+      settleCredit(c,groupPool[c.group]);
+    } else settleCredit(c,byDate);
+  });
 
   byDate.filter(b=>!ov[b.id]).forEach(b=>{
     const s=settled[b.id]||0;
@@ -2149,12 +2170,40 @@ function computeMatch(){
 
   return{
     batches:result,
+    allocs,
     totalBatches, totalReceived,
     totalPending,
     excess:Math.max(0,totalReceived-totalBatches),
     pendingCount:result.filter(b=>b.status!=='settled').length,
     settledCount:result.filter(b=>b.status==='settled').length
   };
+}
+
+// Credits as seen by ONE TID: only the part of each bank credit that actually settled that TID's batches.
+function tidCreditRows(tid,from,to,m){
+  const key=tidKey(tid), byCredit={};
+  (m.allocs||[]).forEach(a=>{
+    if(tidKey(a.tid)!==key) return;
+    if(from&&a.date<from) return;
+    if(to&&a.date>to) return;
+    byCredit[a.cid]=(byCredit[a.cid]||0)+a.amt;
+  });
+  const recvById={}; (co().received||[]).forEach(r=>{recvById[r.id]=r;});
+  return Object.keys(byCredit).map(cid=>{
+    const r=recvById[cid]||{}; const amt=Math.round(byCredit[cid]*100)/100;
+    const bits=[groupName(r.group)];
+    if(r.amount&&Math.abs(r.amount-amt)>0.005) bits.push(fmtAmt(amt)+' of '+fmtAmt(r.amount));
+    if(r.note) bits.push(r.note);
+    return{id:cid,date:r.date,amount:amt,total:r.amount,group:r.group,note:bits.filter(Boolean).join(' · ')};
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function reportCredits(m){
+  const tid=(document.getElementById('rep-tid')||{}).value||'ALL';
+  if(tid==='ALL') return{tid,rs:[...coFYReceived()].sort((a,b)=>a.date.localeCompare(b.date)),batchTotal:m.totalBatches};
+  const fy=getCurrentFY(), key=tidKey(tid);
+  return{tid,
+    rs:tidCreditRows(tid,fyStart(fy),fyEnd(fy),m),
+    batchTotal:coFYTransactions().filter(t=>tidKey(t.tid)===key).reduce((s,t)=>s+t.amount,0)};
 }
 
 
@@ -2214,14 +2263,21 @@ function generateLedger(){
   if(!from||!to)return toast('Select date range','err');
   if(from>to)return toast('From must be before To','err');
 
+  const m=computeMatch();
   let txns=co().transactions.filter(t=>t.date>=from&&t.date<=to);
-  let recv=co().received.filter(r=>r.date>=from&&r.date<=to);
-  if(tid!=='ALL')txns=txns.filter(t=>t.tid===tid);
+  let recv;
+  if(tid==='ALL'){
+    recv=co().received.filter(r=>r.date>=from&&r.date<=to)
+      .map(r=>({...r,note:[groupName(r.group),r.note].filter(Boolean).join(' · ')}));
+  } else {
+    txns=txns.filter(t=>tidKey(t.tid)===tidKey(tid));
+    recv=tidCreditRows(tid,from,to,m);   // only what settled THIS TID's batches
+  }
 
   // Calculate opening balance: FY OB + all movements BEFORE the from date
-  const fyOB = getLedgerOB();
-  const preTxns = co().transactions.filter(t=>t.date<from&&(tid==='ALL'||t.tid===tid));
-  const preRecv = co().received.filter(r=>r.date<from);
+  const fyOB = tid==='ALL' ? getLedgerOB() : 0;   // FY carry-forward is not split per TID
+  const preTxns = co().transactions.filter(t=>t.date<from&&(tid==='ALL'||tidKey(t.tid)===tidKey(tid)));
+  const preRecv = tid==='ALL' ? co().received.filter(r=>r.date<from) : tidCreditRows(tid,'',null,m).filter(r=>r.date<from);
   const preDr = preTxns.reduce((s,t)=>s+t.amount,0);
   const preCr = preRecv.reduce((s,r)=>s+r.amount,0);
   // OB starts as negative of FY opening (amount owed at FY start)
@@ -2232,7 +2288,6 @@ function generateLedger(){
 
   // Use override-aware pending from computeMatch so manual status overrides
   // (e.g. marking #813/#814 settled, #179/#815/#816 pending) are reflected here
-  const m=computeMatch();
   // Filter match result to only batches within the ledger date/TID range
   const inRange=new Set(txns.map(t=>t.id));
   const pending=m.batches.filter(b=>inRange.has(b.id)&&b.status!=='settled').reduce((s,b)=>s+b.amount,0);
@@ -2422,10 +2477,24 @@ function fmtFY(fy){
 function setActiveFY(fy){
   localStorage.setItem('pinelab_fy',fy);
   document.getElementById('fy-label').textContent=fmtFY(fy);
-  // Filter transactions/received to this FY only
-  refreshDSM();
-  if(curTab==='recv') refreshRecv();
-  if(curTab==='report'){populateRepTid();refreshReport();}
+  // Each FY lives in its own Sheets tabs — fetch the chosen year's data, then redraw
+  loadFromSheet({keepTab:true}).then(()=>{
+    document.getElementById('fy-label').textContent=fmtFY(fy);
+    refreshDSM();
+    if(curTab==='recv') refreshRecv();
+    if(curTab==='report'){populateRepTid();refreshReport();}
+    if(curTab==='dash') refreshDashboard();
+  });
+}
+// When the calendar rolls into a new financial year (1 April), move to it automatically once.
+let _fyRolled='';
+function autoRollFY(){
+  try{
+    const real=getFYFromDate(new Date());
+    const seen=localStorage.getItem('pinelab_fy_seen');
+    if(seen&&seen!==real){ localStorage.setItem('pinelab_fy',real); _fyRolled=real; }
+    localStorage.setItem('pinelab_fy_seen',real);
+  }catch(e){}
 }
 
 // Override co() data getters to filter by active FY
@@ -2443,12 +2512,14 @@ function coFYReceived(){
   return (co().received||[]).filter(r=>r.date>=s&&r.date<=e);
 }
 
+function fyShift(fy,n){const s=2000+parseInt(fy.slice(0,2),10)+n;return String(s).slice(-2)+String(s+1).slice(-2);}
 function getAvailableFYs(){
-  // Derive all FYs from transaction/received dates
+  // Every FY that has data, the one selected, and a window around today so next/future years are always selectable
   const all=[...(co().transactions||[]),...(co().received||[])];
-  const fys=new Set(all.map(t=>getFYFromDate(t.date)));
+  const fys=new Set(all.map(t=>getFYFromDate(t.date)).filter(Boolean));
+  const real=getFYFromDate(new Date());
   fys.add(getCurrentFY());
-  fys.add(getFYFromDate(new Date())); // always include current
+  for(let n=-2;n<=2;n++) fys.add(fyShift(real,n));
   return [...fys].sort().reverse();
 }
 
@@ -2460,28 +2531,19 @@ function updateFYBanner(){
 function showFYSwitcher(){
   const fys=getAvailableFYs();
   const cur=getCurrentFY();
-  const opts=fys.map(fy=>`
-    <div onclick="switchFY('${fy}')" style="padding:13px 16px;border-radius:11px;border:1.5px solid ${fy===cur?'var(--blue)':'var(--border)'};background:${fy===cur?'#EFF6FF':'var(--card)'};margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
-      <span style="font-size:15px;font-weight:700;color:${fy===cur?'var(--blue)':'var(--text)'};">${fmtFY(fy)}</span>
-      <span style="font-size:12px;color:var(--muted);">${(co().transactions||[]).filter(t=>getFYFromDate(t.date)===fy).length} batches ${fy===cur?'✅':''}</span>
-    </div>`).join('');
-
-  // Next FY option
-  const now=new Date();
-  const nextFY=getFYFromDate(new Date(now.getFullYear()+(now.getMonth()>=3?1:0),3,1));
-
+  const real=getFYFromDate(new Date());
+  const opts=fys.map(fy=>{
+    const n=(co().transactions||[]).filter(t=>getFYFromDate(t.date)===fy).length;
+    const tag=fy===cur?(n+' batches ✅'):(fy>real?'Upcoming year':(n?n+' batches':'Open'));
+    return `
+    <div onclick="switchFY('${fy}')" style="padding:13px 16px;border-radius:11px;border:1.5px ${fy>real?'dashed':'solid'} ${fy===cur?'var(--blue)':'var(--border)'};background:${fy===cur?'#EFF6FF':'var(--card)'};margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:15px;font-weight:700;color:${fy===cur?'var(--blue)':'var(--text)'};">${fmtFY(fy)}${fy===real?' · current':''}</span>
+      <span style="font-size:12px;color:var(--muted);">${tag}</span>
+    </div>`;}).join('');
   showModal(`
     <div style="font-size:16px;font-weight:700;margin-bottom:6px;">🗓 Financial Year</div>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Data is filtered by FY. Switching archives current year's view — all data stays in Sheets.</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Each year has its own data in Google Sheets. Picking a year loads that year's batches and credits. A new year starts empty — set its opening balance in Ledger.</div>
     ${opts}
-    ${!fys.includes(nextFY)?`
-    <div style="border-top:1px dashed var(--border);margin:12px 0;padding-top:12px;">
-      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:700;text-transform:uppercase;">START NEW YEAR</div>
-      <div onclick="switchFY('${nextFY}')" style="padding:13px 16px;border-radius:11px;border:1.5px dashed var(--green);background:#F0FDF4;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:15px;font-weight:700;color:var(--green);">➕ ${fmtFY(nextFY)}</span>
-        <span style="font-size:12px;color:var(--green);">Start fresh</span>
-      </div>
-    </div>`:''}
     <button class="btn btn-outline" onclick="closeModal()" style="margin-top:8px;width:100%;">Close</button>`);
 }
 
@@ -2550,13 +2612,20 @@ function refreshDashboard(){
 
   // Pending hero
   document.getElementById('dash-pending').textContent=fmtAmt(m.totalPending);
-  document.getElementById('dash-pending-sub').textContent=`${m.pendingCount} unsettled batch${m.pendingCount!==1?'es':''}`;
+  document.getElementById('dash-pending-sub').textContent=`${m.pendingCount} unsettled batch${m.pendingCount!==1?'es':''} · all dates`;
 
   // Stats grid
   document.getElementById('dash-today-total').textContent=fmtAmt(todayTotal);
   document.getElementById('dash-unsettled-count').textContent=m.pendingCount;
-  document.getElementById('dash-total-recv').textContent=fmtAmt(m.totalReceived);
-  document.getElementById('dash-total-batches').textContent=fmtAmt(m.totalBatches);
+  // Current calendar month figures (pending balance above stays all-dates so old unsettled batches are never hidden)
+  const _nd=new Date(), _ym=_nd.getFullYear()+'-'+String(_nd.getMonth()+1).padStart(2,'0');
+  const _mlbl=_nd.toLocaleString('en-IN',{month:'short',year:'numeric'});
+  const _monthBatches=coFYTransactions().filter(t=>(t.date||'').startsWith(_ym)).reduce((s,t)=>s+t.amount,0);
+  const _monthRecv=coFYReceived().filter(r=>(r.date||'').startsWith(_ym)).reduce((s,r)=>s+r.amount,0);
+  document.getElementById('dash-total-recv').textContent=fmtAmt(_monthRecv);
+  document.getElementById('dash-total-batches').textContent=fmtAmt(_monthBatches);
+  document.getElementById('dash-recv-lbl').textContent='Received · '+_mlbl;
+  document.getElementById('dash-batches-lbl').textContent='Batches · '+_mlbl;
 
   // FY label
   document.getElementById('dash-fy').textContent=fmtFY(getCurrentFY());
@@ -3269,7 +3338,8 @@ function scheduleDailyNotification(){
   setTimeout(fireDaily, msUntil9am());
 }
 
-loadFromSheet().then(()=>{ renderHolidays(); scheduleDailyLedger(); setTimeout(autoClearOverrides,3000); requestNotifPermission(); scheduleDailyNotification(); });
+autoRollFY();
+loadFromSheet().then(()=>{ if(_fyRolled) toast('New financial year '+fmtFY(_fyRolled)+' started ✓'); renderHolidays(); scheduleDailyLedger(); setTimeout(autoClearOverrides,3000); requestNotifPermission(); scheduleDailyNotification(); });
 
 // Auto-sync overrides when user returns to the tab/app
 document.addEventListener('visibilitychange', ()=>{
