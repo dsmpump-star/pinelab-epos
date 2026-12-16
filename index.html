@@ -1086,7 +1086,10 @@ function renderTIDGroups(){
     <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--surface);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <span style="font-weight:700;font-size:14px;">🗂️ ${g.name}</span>
-        <button class="btn btn-sm btn-del" onclick="removeTIDGroup('${g.id}')">✕ Delete Group</button>
+        <span style="display:flex;gap:6px;">
+          <button class="btn btn-sm btn-outline" onclick="renameTIDGroup('${g.id}')">✏️ Rename</button>
+          <button class="btn btn-sm btn-del" onclick="removeTIDGroup('${g.id}')">✕ Delete</button>
+        </span>
       </div>
       <div style="margin-bottom:8px;min-height:28px;display:flex;flex-wrap:wrap;gap:4px;">
         ${(g.tids||[]).map(t=>`<span class="tid-tag">${t}<span class="rm" onclick="removeTIDFromGroup('${g.id}','${t}')">×</span></span>`).join('')||'<span style="font-size:11px;color:var(--muted);">No TIDs in this group</span>'}
@@ -1123,6 +1126,23 @@ function confirmAddTIDGroup(){
   populateRecvGroups();
 }
 
+function renameTIDGroup(gid){
+  const g=(co().tidGroups||[]).find(x=>x.id===gid); if(!g)return;
+  showModal(`<div style="font-size:16px;font-weight:700;margin-bottom:16px;">✏️ Rename Group</div>
+    <div class="form-row"><label>Group Name</label><input type="text" id="ren-grp-name" value="${g.name.replace(/"/g,'&quot;')}" style="width:100%;"></div>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Entries already saved to this group stay linked.</p>
+    <div style="display:flex;gap:9px;">
+      <button class="btn btn-primary" onclick="confirmRenameTIDGroup('${gid}')">✓ Save</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function confirmRenameTIDGroup(gid){
+  const g=(co().tidGroups||[]).find(x=>x.id===gid); if(!g)return;
+  const name=(document.getElementById('ren-grp-name')||{}).value.trim();
+  if(!name)return toast('Enter a group name','err');
+  if(co().tidGroups.some(x=>x.id!==gid&&x.name.toLowerCase()===name.toLowerCase()))return toast('Group name already exists','err');
+  g.name=name; closeModal(); renderTIDGroups(); populateRecvGroups(); refreshRecv(); save(); toast('Group renamed ✓');
+}
 function removeTIDGroup(gid){
   const g=(co().tidGroups||[]).find(x=>x.id===gid);
   if(!g)return;
@@ -2267,8 +2287,13 @@ function generateLedger(){
   let txns=co().transactions.filter(t=>t.date>=from&&t.date<=to);
   let recv;
   if(tid==='ALL'){
+    // Flag recent credits that have not settled any batch yet (a credit only settles batches dated BEFORE its credit date)
+    const _al={}; (m.allocs||[]).forEach(a=>{_al[a.cid]=(_al[a.cid]||0)+a.amt;});
+    const _lim=new Date(Date.now()-7*864e5), _limS=_lim.getFullYear()+'-'+String(_lim.getMonth()+1).padStart(2,'0')+'-'+String(_lim.getDate()).padStart(2,'0');
     recv=co().received.filter(r=>r.date>=from&&r.date<=to)
-      .map(r=>({...r,note:[groupName(r.group),r.note].filter(Boolean).join(' · ')}));
+      .map(r=>{const un=r.amount-(_al[r.id]||0);
+        const flag=(un>10&&r.date>=_limS)?'⏳ '+fmtAmt(un)+' not matched to a batch yet':'';
+        return {...r,note:[groupName(r.group),r.note,flag].filter(Boolean).join(' · ')};});
   } else {
     txns=txns.filter(t=>tidKey(t.tid)===tidKey(tid));
     recv=tidCreditRows(tid,from,to,m);   // only what settled THIS TID's batches
