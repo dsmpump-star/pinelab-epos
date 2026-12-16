@@ -220,7 +220,6 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
         <button class="co-switch-btn" onclick="switchTab('companies')">🏢 <span id="topbar-co">Companies</span></button>
       </div>
       <span id="sync-status" style="font-size:10px;color:rgba(255,255,255,.6);">⏳ Loading...</span>
-      <span onclick="showDebug()" style="font-size:10px;color:rgba(255,255,255,.35);cursor:pointer;">🔍 debug</span>
     </div>
   </div>
   <div class="tabs">
@@ -774,15 +773,15 @@ function co(){const d=db.data[db.activeCompanyId]||{tids:[],transactions:[],rece
 function tidKey(s){return String(s==null?'':s).replace(/\D/g,'').replace(/^0+/,'');}
 // The Google Sheet only stores fixed columns, so a received entry's group is kept as a tag
 // at the end of its Note ("pnb [#g:grp_x]") and the group list is kept as one hidden row in the TIDs sheet.
-const TG_PREFIX='__TIDGROUPS__:';
+const TG_PREFIX='TID_GROUPS_CFG:', TG_OLD='__TIDGROUPS__:'; // must start with 'TID' so the Apps Script returns it
 let _tgRowKey='', _tgLoaded=false, _tgSyncing=false, _tgPending=false;
 function tgEncode(groups){try{return TG_PREFIX+btoa(unescape(encodeURIComponent(JSON.stringify(groups))));}catch(e){return '';}}
-function tgDecode(s){try{return JSON.parse(decodeURIComponent(escape(atob(String(s).slice(TG_PREFIX.length)))));}catch(e){return null;}}
+function tgDecode(s){try{return JSON.parse(decodeURIComponent(escape(atob(String(s).slice(String(s).indexOf(':')+1)))));}catch(e){return null;}}
 function splitTGRows(tids){
   const clean=[];let groups=null,rowKey='';
   (tids||[]).forEach(t=>{
     const s=String(t);
-    if(s.startsWith(TG_PREFIX)){const g=tgDecode(s);if(Array.isArray(g)){groups=g;rowKey=s;}}
+    if(s.startsWith(TG_PREFIX)||s.startsWith(TG_OLD)){const g=tgDecode(s);if(Array.isArray(g)&&(s.startsWith(TG_PREFIX)||!rowKey)){groups=g;rowKey=s;}}
     else clean.push(t);
   });
   return{tids:clean,groups,rowKey};
