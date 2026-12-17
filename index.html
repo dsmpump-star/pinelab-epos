@@ -1067,6 +1067,7 @@ async function addTID(){
   apiPost({action:'saveTID',companyId:db.activeCompanyId,tid:val}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err')); save();
 }
 async function removeTID(t){
+  if(!co().transactions.some(x=>x.tid===t)&&!confirm(`Remove ${t}?`))return;
   if(co().transactions.some(x=>x.tid===t))return toast('Cannot remove — has transactions','err');
   co().tids=co().tids.filter(x=>x!==t); renderTIDs(); toast(`${t} removed`,'err');
   apiPost({action:'deleteTID',companyId:db.activeCompanyId,tid:t}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err')); save();
@@ -1168,6 +1169,7 @@ function addTIDToGroup(gid){
 }
 
 function removeTIDFromGroup(gid,tid){
+  if(!confirm(`Remove ${tid} from this group?`))return;
   const g=(co().tidGroups||[]).find(x=>x.id===gid);
   if(!g||!g.tids)return;
   g.tids=g.tids.filter(t=>t!==tid);
@@ -1227,8 +1229,8 @@ async function saveDSM(){
 }
 
 async function delTxn(id){
-  if(!confirm('Delete this entry?'))return;
   const _delE=co().transactions.find(t=>t.id===id);
+  if(!confirm(_delE?`Delete this entry?\n\n${_delE.tid} · Batch #${_delE.batch}\n${fmtDate(_delE.date)} · ${fmtAmt(_delE.amount)}\n\nThis cannot be undone.`:'Delete this entry?'))return;
   if(_delE)eposLog('delete',`Deleted Batch #${_delE.batch} — ${_delE.tid} — ${fmtAmt(_delE.amount)}`);
   co().transactions=co().transactions.filter(t=>t.id!==id);
   refreshDSM(); save(); toast('Deleted','err');
@@ -1251,6 +1253,7 @@ function editTxn(id){
     </div>`);
 }
 async function saveEditTxn(id){
+  if(!confirm('Save changes to this entry?'))return;
   const tid=document.getElementById('et-tid').value;
   const batch=document.getElementById('et-batch').value.trim();
   const date=document.getElementById('et-date').value;
@@ -1367,7 +1370,8 @@ async function saveRecv(){
   apiPost({action:'saveReceived',data:{...entry,note:encodeRecvNote(entry.group,entry.note),companyId:db.activeCompanyId},fy:getCurrentFY()}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err'));
 }
 async function delRecv(id){
-  if(!confirm('Delete this received entry?'))return;
+  const _dr=co().received.find(r=>r.id===id);
+  if(!confirm(_dr?`Delete this received entry?\n\n${fmtDate(_dr.date)} · ${fmtAmt(_dr.amount)}\n\nThis cannot be undone.`:'Delete this received entry?'))return;
   co().received=co().received.filter(r=>r.id!==id);
   refreshRecv(); save(); toast('Deleted','err');
   apiPost({action:'deleteReceived',id,companyId:db.activeCompanyId,fy:getCurrentFY()}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err'));
@@ -1389,6 +1393,7 @@ function editRecv(id){
     </div>`);
 }
 async function saveEditRecv(id){
+  if(!confirm('Save changes to this received entry?'))return;
   const group=document.getElementById('er-group').value.trim();
   const date=document.getElementById('er-date').value;
   const amount=parseFloat(document.getElementById('er-amount').value);
