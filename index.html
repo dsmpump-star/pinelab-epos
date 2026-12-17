@@ -1221,6 +1221,7 @@ async function saveDSM(){
   const _lc=JSON.parse(localStorage.getItem('epos_activity_log')||'[]').length;
   toast(`Saved ✓  Batch #${batch}  ${fmtAmt(amount)} | Log:${_lc}`);
   refreshDSM(); save();
+  {const _efy=getFYFromDate(new Date(date+'T00:00:00'));if(_efy&&_efy!==getCurrentFY())setTimeout(()=>toast(`Saved in FY ${_efy} — switch to that year in Settings to see, edit or delete it`),1500);}
   sendPushNotification('Card EPOS — Entry Saved', `Batch #${batch}  ${fmtAmt(amount)}  (${tid})`);
   apiPost({action:'saveTransaction',data:{...entry,companyId:db.activeCompanyId,fy:getCurrentFY()}}).then(r=>setSyncStatus(r.success?'ok':'err')).catch(()=>setSyncStatus('err'));
 }
@@ -1301,7 +1302,7 @@ function refreshDSM(){
   document.getElementById('recent-count').textContent=recentT.length>0?`${recentT.length} entries`:'';
   if(!recentT.length){rl.innerHTML='';return;}
   const g={};recentT.forEach(t=>{if(!g[t.date])g[t.date]=[];g[t.date].push(t);});
-  rl.innerHTML=Object.entries(g).map(([d,es])=>`<div class="dg-header">📅 ${fmtDate(d)}</div>`+es.map(t=>eHTML(t,false)).join('')).join('');
+  rl.innerHTML=Object.entries(g).map(([d,es])=>`<div class="dg-header">📅 ${fmtDate(d)}</div>`+es.map(t=>eHTML(t,true)).join('')).join('');
   // Init swipe on all entry items
   document.querySelectorAll('.entry-item').forEach(el=>{
     const id=el.id.replace('ei-','');
